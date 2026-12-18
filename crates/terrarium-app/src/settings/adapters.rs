@@ -54,6 +54,14 @@ fn index(kind: AdapterKind) -> Option<usize> {
     }
 }
 
+/// A one-line field of this tab, its text at the top: egui centres a one-line field's text by
+/// default, and this tab keeps it level with the labels and buttons beside it.
+fn field(text: &mut String) -> egui::TextEdit<'_> {
+    egui::TextEdit::singleline(text)
+        .desired_width(220.0)
+        .align(egui::Align2::LEFT_TOP)
+}
+
 impl AdaptersSection {
     pub fn new(settings: &AdapterSettings, here: RepoBinding) -> AdaptersSection {
         let mut section = AdaptersSection {
@@ -247,9 +255,7 @@ impl AdaptersSection {
             };
             ui.horizontal(|ui| {
                 ui.label(words::REPORT_PATH);
-                let field = egui::TextEdit::singleline(&mut self.typed[i])
-                    .hint_text(words::NO_PATH)
-                    .desired_width(220.0);
+                let field = field(&mut self.typed[i]).hint_text(words::NO_PATH);
                 ui.add(field);
                 if ui.button(words::APPLY).clicked() {
                     changes.extend(self.apply_path(kind));
@@ -284,9 +290,7 @@ impl AdaptersSection {
         egui::Grid::new("ci").num_columns(2).show(ui, |ui| {
             ui.label(words::CI_REPOSITORY);
             ui.horizontal(|ui| {
-                let field = egui::TextEdit::singleline(&mut self.typed_repository)
-                    .hint_text(words::CI_REPOSITORY_HINT)
-                    .desired_width(220.0);
+                let field = field(&mut self.typed_repository).hint_text(words::CI_REPOSITORY_HINT);
                 ui.add(field);
                 if ui.button(words::APPLY).clicked() {
                     changes.extend(self.apply_repository());
@@ -298,9 +302,7 @@ impl AdaptersSection {
             ui.end_row();
             ui.label(words::CI_TOKEN);
             ui.horizontal(|ui| {
-                let field = egui::TextEdit::singleline(&mut self.typed_token)
-                    .password(true)
-                    .desired_width(220.0);
+                let field = field(&mut self.typed_token).password(true);
                 ui.add(field);
                 if ui.button(words::SAVE).clicked() {
                     self.save_token();

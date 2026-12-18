@@ -290,6 +290,26 @@ fn the_real_client_never_follows_a_proxy_or_a_redirect_and_speaks_only_https() {
     assert!(client::settled_over(named).build().proxy().is_none());
 }
 
+#[test]
+fn the_real_client_speaks_tls_through_ring() {
+    let github = GitHub::new();
+    let provider = github
+        .agent()
+        .config()
+        .tls_config()
+        .unversioned_rustls_crypto_provider()
+        .clone()
+        .expect("ureq has no provider of its own, so the client must hand it one");
+    let groups = |provider: &rustls::crypto::CryptoProvider| {
+        provider
+            .kx_groups
+            .iter()
+            .map(|group| group.name())
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(groups(&provider), groups(&client::tls_provider()));
+}
+
 /// A server's address, and the requests it was sent.
 struct Served {
     requests: Arc<Mutex<Vec<String>>>,

@@ -8,10 +8,13 @@
 //! unchanged list costs GitHub a `304` and no rate limit.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 use std::time::Duration;
 
+use rustls::crypto::CryptoProvider;
 use ureq::Agent;
 use ureq::config::ConfigBuilder;
+use ureq::tls::TlsConfig;
 use ureq::typestate::AgentScope;
 
 use super::request::{ACCEPT, API_BASE, API_VERSION, CiError, runs_path, user_agent};
@@ -160,7 +163,11 @@ impl GitHub {
 /// The client's settings, over whatever `builder` held: a proxy the environment named among
 /// them is dropped.
 fn settled(builder: ConfigBuilder<AgentScope>, https_only: bool) -> ConfigBuilder<AgentScope> {
+    let tls = TlsConfig::builder()
+        .unversioned_rustls_crypto_provider(Arc::new(tls_provider()))
+        .build();
     builder
+        .tls_config(tls)
         .https_only(https_only)
         .proxy(None)
         .max_redirects(0)
@@ -169,6 +176,17 @@ fn settled(builder: ConfigBuilder<AgentScope>, https_only: bool) -> ConfigBuilde
         .timeout_global(Some(WHOLE_TIMEOUT))
         .user_agent(user_agent())
         .accept(ACCEPT)
+}
+
+/// The TLS the client speaks: rustls on ring. ureq is built with no provider of its own, so
+/// without this one its first HTTPS request would panic.
+#[expect(
+    deprecated,
+    reason = "ring has no post-quantum key exchange, which api.github.com does not negotiate, and \
+              aws-lc-rs would cost the Windows exe about half a megabyte"
+)]
+pub(super) fn tls_provider() -> CryptoProvider {
+    rustls::crypto::ring::default_provider()
 }
 
 /// [`settled`], for the tests to start from a builder holding a proxy.

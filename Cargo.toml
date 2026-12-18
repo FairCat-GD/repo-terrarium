@@ -3,7 +3,7 @@ resolver = "3"
 members = ["crates/*", "xtask"]
 
 [workspace.package]
-version = "0.32.3"
+version = "0.32.4"
 edition = "2024"
 rust-version = "1.95"
 license = "MIT OR Apache-2.0"
@@ -21,25 +21,25 @@ terrarium-platform = { path = "crates/terrarium-platform" }
 winit = "0.30.13"
 softbuffer = { version = "0.4.8", default-features = false }
 raw-window-handle = "0.6.2"
-global-hotkey = "0.10.0"
+global-hotkey = "0.11.0"
 # The egui windows: egui-winit and egui-wgpu on wgpu, never eframe. Only the backends each OS
 # uses, and no clipboard, links or Linux window systems. `pollster` runs egui-wgpu's two async
 # calls, which finish on their first poll.
-egui = { version = "0.37.0", default-features = false, features = ["default_fonts"] }
-egui-winit = { version = "0.37.0", default-features = false }
-egui-wgpu = { version = "0.37.0", default-features = false, features = ["winit"] }
+egui = { version = "0.38.1", default-features = false, features = ["default_fonts"] }
+egui-winit = { version = "0.38.1", default-features = false }
+egui-wgpu = { version = "0.38.1", default-features = false, features = ["winit"] }
 wgpu = { version = "30.0.2", default-features = false, features = ["std", "wgsl", "metal", "dx12"] }
 pollster = "1.0.3"
-muda = { version = "0.21.2", default-features = false }
+muda = { version = "0.22.3", default-features = false }
 # The folder picker, one step of the two-step connect and locate flows. Only the macOS and
 # Windows dialogs: no Linux portal or GTK.
 rfd = { version = "0.18.0", default-features = false }
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 # Truth: postcard for the cache, without the heapless it never uses; SHA-256 for golden hashes
 # and RNG streams; proptest for its property tests.
 postcard = { version = "1.2.0", default-features = false, features = ["alloc"] }
-sha2 = { version = "0.11.1", default-features = false }
+sha2 = { version = "0.11.3", default-features = false }
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }
 # Exact pixel snapshots, in compose and the app. Pinned exactly: its binary snapshots are marked
 # experimental, and a minor release may change them.
@@ -47,22 +47,24 @@ insta = { version = "=1.49.0", default-features = false }
 # The store: SQLite compiled in, so every install runs the same version. No statement cache, and
 # no `fallible_uint`, so a `u64` cannot reach a column (stored integers are `i64`).
 # `directories` finds the OS app-data directory; `tempfile` gives tests their own.
-rusqlite = { version = "0.41.1", default-features = false, features = ["bundled"] }
-rusqlite_migration = "2.7.0"
+rusqlite = { version = "0.43.0", default-features = false, features = ["bundled"] }
+rusqlite_migration = "2.9.0"
 directories = "6.0.0"
 tempfile = "3.27.0"
 # Git, read in process and never through the git command line, pinned exactly because a bump can
 # change truth. `sha1` is the only object format; `blob-diff` gives tree diffs with rename
-# tracking; the dynamic pack cache speeds delta resolution. The defaults are off: they add
+# tracking; the dynamic pack cache speeds delta resolution; `unstable` re-exports `gix::fs`, whose
+# capabilities the blob diff and the fixture's init name. The defaults are off: they add
 # worktree, network-free but large, features and an MPL cache crate.
-gix = { version = "=0.90.0", default-features = false, features = [
+gix = { version = "=0.91.0", default-features = false, features = [
     "sha1",
     "blob-diff",
     "pack-cache-lru-dynamic",
+    "unstable",
 ] }
 # Source metrics, parsed in process (tree-sitter 0.27.x). The tier-one grammars, each through
 # `tree-sitter-language`; the TypeScript crate holds TypeScript and TSX.
-tree-sitter = "0.27.2"
+tree-sitter = "0.27.3"
 tree-sitter-typescript = "0.23.2"
 tree-sitter-javascript = "0.25.0"
 tree-sitter-python = "0.25.0"
@@ -71,12 +73,14 @@ tree-sitter-go = "0.25.0"
 # The GitHub Actions weather (I-6), used only by `terrarium-adapters::ci`: rustls on ring, with
 # Mozilla's root list compiled in (`webpki-roots`, the licence exception in deny.toml), so a
 # poll reaches api.github.com and nothing else; the OS's certificate store could also ask a
-# certificate's issuer about revocation. No gzip, json or cookies.
-ureq = { version = "3.5.2", default-features = false, features = ["rustls"] }
-# The probe's offline check of that client's TLS (`terrarium-adapters::ci::selfcheck`): the same
-# rustls on ring and the same root list ureq links, with ureq's own features, so nothing new is
-# built.
-rustls = { version = "0.23.46", default-features = false, features = ["ring", "logging", "std", "tls12"] }
+# certificate's issuer about revocation. No gzip, json or cookies. ureq's `rustls` feature would
+# bring aws-lc-rs, about half a megabyte more for a post-quantum exchange api.github.com does not
+# negotiate, so ureq has no provider of its own and the client hands it ring's.
+ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
+# The client's TLS provider, ring, and the probe's offline check of it
+# (`terrarium-adapters::ci::selfcheck`): the same rustls and root list ureq links, with ureq's
+# own features, so nothing new is built.
+rustls ={ version = "0.23.49", default-features = false, features = ["ring", "logging", "std", "tls12"] }
 webpki-roots = { version = "1.0.12", default-features = false }
 # The runs URL's branch and repository names.
 percent-encoding = "2.3.2"
@@ -85,7 +89,7 @@ percent-encoding = "2.3.2"
 keyring = "=4.2.0"
 # The store keyring's `v1` mode makes, asked for an entry with modifiers: on Windows the token's
 # credential is kept on this computer (`Local`), where `v1` alone would let it roam.
-keyring-core = "=1.0.0"
+keyring-core = "=1.1.0"
 
 # macOS FFI, used only by terrarium-platform. winit links objc2 0.5; these are 0.6, and the two
 # never exchange types. The framework crates enable every framework by default.
@@ -192,11 +196,11 @@ png = "0.18.1"
 gif = { version = "0.14.2", default-features = false, features = ["std", "raii_no_panic"] }
 # The lexer behind xtask's scan of truth's sources; `span-locations` gives line numbers.
 proc-macro2 = { version = "1.0.107", default-features = false, features = ["span-locations"] }
-toml = "1.2.2"
+toml = "1.2.3"
 # The engine's watcher: FSEvents on macOS, ReadDirectoryChangesW on Windows.
 notify = "9.0.0"
 # A new terrarium's install salt, from the OS's random source (I-2).
-getrandom = "0.4.3"
+getrandom = "0.4.4"
 
 # Cargo cannot override workspace lints per crate (cargo#13157), so the per-crate differences
 # (forbid vs allow of unsafe code, float_arithmetic in truth) are crate-level attributes.

@@ -6,6 +6,18 @@ version, such as `0.32.1`.
 
 ## [Unreleased]
 
+## [0.32.4] - 2026-12-18
+
+### Security
+
+- serde_json is updated to 1.0.157, which fixes RUSTSEC-2026-0649, RUSTSEC-2026-0650 and
+  RUSTSEC-2026-0659.
+
+### Changed
+
+- The git reader, gitoxide, is updated to 0.91, and the windows' toolkit, egui, to 0.38.
+  Nothing you see changes.
+
 ## [0.32.3] - 2026-11-22
 
 ### Changed

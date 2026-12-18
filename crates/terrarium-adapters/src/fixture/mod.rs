@@ -598,7 +598,10 @@ impl FixtureRepo {
     pub fn write_index(&self, branch: &str) -> FixtureResult<()> {
         let tree = self.tree_of(&self.tip(branch))?;
         let mut index = self.repo.index_from_tree(&to_object_id(&tree))?;
-        index.write(gix::index::write::Options::default())?;
+        index.write(
+            gix::index::write::Options::default(),
+            gix::fs::SharedPermissions::default(),
+        )?;
         Ok(())
     }
 

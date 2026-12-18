@@ -4,9 +4,10 @@
 
 use std::sync::Arc;
 
-use rustls::crypto::ring::default_provider;
 use rustls::crypto::{CryptoProvider, SupportedKxGroup};
 use rustls::{ClientConfig, RootCertStore};
+
+use super::client::tls_provider;
 
 /// What the check found.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,7 +30,7 @@ pub struct TlsCheck {
 
 /// Runs the check. It opens nothing and asks no one.
 pub fn tls_check() -> TlsCheck {
-    let provider = default_provider();
+    let provider = tls_provider();
     let random = random_fills(&provider);
     let exchange = provider
         .kx_groups
