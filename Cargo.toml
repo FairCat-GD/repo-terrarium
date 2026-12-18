@@ -80,7 +80,7 @@ ureq = { version = "3.6.0", default-features = false, features = ["rustls-no-pro
 # The client's TLS provider, ring, and the probe's offline check of it
 # (`terrarium-adapters::ci::selfcheck`): the same rustls and root list ureq links, with ureq's
 # own features, so nothing new is built.
-rustls ={ version = "0.23.49", default-features = false, features = ["ring", "logging", "std", "tls12"] }
+rustls = { version = "0.23.49", default-features = false, features = ["ring", "logging", "std", "tls12"] }
 webpki-roots = { version = "1.0.12", default-features = false }
 # The runs URL's branch and repository names.
 percent-encoding = "2.3.2"

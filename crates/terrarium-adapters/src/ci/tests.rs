@@ -307,7 +307,12 @@ fn the_real_client_speaks_tls_through_ring() {
             .map(|group| group.name())
             .collect::<Vec<_>>()
     };
-    assert_eq!(groups(&provider), groups(&client::tls_provider()));
+    #[expect(
+        deprecated,
+        reason = "the test names ring itself, the provider the client must hand ureq"
+    )]
+    let ring = rustls::crypto::ring::default_provider();
+    assert_eq!(groups(&provider), groups(&ring));
 }
 
 /// A server's address, and the requests it was sent.

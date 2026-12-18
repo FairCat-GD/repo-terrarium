@@ -66,7 +66,8 @@ deny = [
     { crate = "minreq", reason = "the only HTTP client is ureq, in terrarium-adapters (I-6)" },
     { crate = "attohttpc", reason = "the only HTTP client is ureq, in terrarium-adapters (I-6)" },
     # TLS is rustls on ring, handed to ureq by the client; ureq's own `rustls` feature would
-    # bring aws-lc instead, half a megabyte the Windows exe has no room for (N-08).
+    # bring aws-lc instead, about half a megabyte, most of the Windows exe's room under N-08, for
+    # a post-quantum exchange api.github.com does not negotiate.
     { crate = "aws-lc-rs", reason = "TLS is rustls on ring (the workspace manifest's ureq)" },
     { crate = "aws-lc-sys", reason = "TLS is rustls on ring (the workspace manifest's ureq)" },
 ]

@@ -252,6 +252,18 @@ mod tests {
     /// together.
     const CHECKED_LIBSQLITE3_SYS: &str = "0.40.0";
 
+    /// The windows-sys that dirs-sys (the data folder's lookup) builds against, with the exe's
+    /// comctl32 imports checked by ordinal. A newer one, taken once something else brings it into
+    /// the lock, replaces the platform's ordinal declarations with its names (ARCHITECTURE,
+    /// "Pins"); the test below fails when it moves, so `cargo xtask size` judges the exe again.
+    const CHECKED_DIRS_SYS_WINDOWS_SYS: &str = "0.59.0";
+
+    fn lock() -> Vec<toml::Value> {
+        let lock: toml::Table =
+            toml::from_str(include_str!("../../Cargo.lock")).expect("the lock parses");
+        lock["package"].as_array().unwrap().clone()
+    }
+
     fn lld() -> Lld {
         Lld {
             program: PathBuf::from("/tool chain/bin/rust-lld"),
@@ -330,11 +342,8 @@ mod tests {
 
     #[test]
     fn the_sqlite_settings_were_checked_against_the_locked_libsqlite3_sys() {
-        let lock: toml::Table =
-            toml::from_str(include_str!("../../Cargo.lock")).expect("the lock parses");
-        let versions: Vec<&str> = lock["package"]
-            .as_array()
-            .unwrap()
+        let lock = lock();
+        let versions: Vec<&str> = lock
             .iter()
             .filter(|p| p["name"].as_str() == Some("libsqlite3-sys"))
             .map(|p| p["version"].as_str().unwrap())
@@ -343,6 +352,24 @@ mod tests {
             versions,
             [CHECKED_LIBSQLITE3_SYS],
             "libsqlite3-sys moved: re-check LINT_ENV and run `cargo xtask probe-zip`"
+        );
+    }
+
+    #[test]
+    fn the_exe_s_comctl32_imports_were_checked_against_the_locked_dirs_sys_windows_sys() {
+        let lock = lock();
+        let windows_sys: Vec<&str> = lock
+            .iter()
+            .filter(|p| p["name"].as_str() == Some("dirs-sys"))
+            .flat_map(|p| p["dependencies"].as_array().unwrap())
+            .filter_map(|dep| dep.as_str()?.strip_prefix("windows-sys"))
+            .map(str::trim)
+            .collect();
+        assert_eq!(
+            windows_sys,
+            [CHECKED_DIRS_SYS_WINDOWS_SYS],
+            "dirs-sys builds against another windows-sys: run `cargo xtask size`, which refuses an \
+             exe importing comctl32 by name (ARCHITECTURE, \"Pins\")"
         );
     }
 }

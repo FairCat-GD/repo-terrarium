@@ -161,7 +161,8 @@ only on purpose, never in passing; a gix bump can change truth.
 The lockfile also holds polling at 3.11.0, though no shipped build links it. polling 3.12 brings
 windows-sys 0.101 into the lock, dirs-sys (the data folder's lookup) then builds against it, and
 the Windows exe ends up importing comctl32's subclass functions by name instead of by the
-ordinals the platform crate declares. `xtask size`, `probe-zip` and `package` refuse such an exe.
+ordinals the platform crate declares. `xtask size`, `probe-zip` and `package` refuse such an exe,
+and `verify` fails when dirs-sys's windows-sys moves in the lock.
 
 ## Verification
 
@@ -206,8 +207,8 @@ Windows, runs `install-test` and the golden replay on Windows, and drafts a GitH
 
 | At 0.32.4 | Count |
 |---|---|
-| Tests (nextest, all features) | 1,379 passed, 0 skipped |
-| per crate | adapters 163, app 287, compose 321, engine 143, platform 76, store 53, truth 174, xtask 162 |
+| Tests (nextest, all features) | 1,380 passed, 0 skipped |
+| per crate | adapters 163, app 287, compose 321, engine 143, platform 76, store 53, truth 174, xtask 163 |
 | The app as released (verify's second nextest) | 273 passed |
 | Doctests | 2 |
 | Pixel snapshots | 81 pictures (compose 69, app 12), each a PNG and a hash of its raw pixels, and 2 hash-only snapshots (the time-lapse GIF, the climate export): 164 `.snap` files |
